@@ -27,7 +27,7 @@ const studentRoutes = require("./routes/student");
 const app = express();
 
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL || "https://acadecka.tufelmansuri89.workers.dev" }));
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json({ limit: "2mb" }));
 
 const authLimiter = rateLimit({

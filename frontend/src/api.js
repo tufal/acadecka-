@@ -2,7 +2,8 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "https://acadecka.onrender.com"
+  baseURL: `${import.meta.env.VITE_API_URL || "https://acadecka.onrender.com"}/api`,
+  withCredentials: true
 });
 
 // Adds the saved bearer token to each request so backend auth middleware can identify the signed-in user.

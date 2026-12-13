@@ -1,0 +1,27 @@
+/* Responsive overrides for admin dashboard and management screens at smaller viewport widths. */
+@media (max-width: 1050px) {
+  .admin-stat-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .admin-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 24px;
+  }
+  .admin-notify-button {
+    width: 100%;
+    justify-content: center;
+  }
+  .admin-stat-cards,
+  .admin-quick-links {
+    grid-template-columns: 1fr;
+  }
+  .admin-stat-card {
+    min-height: 145px;
+  }
+  .notification-form .primary {
+    width: 100%;
+  }
+}

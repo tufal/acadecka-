@@ -1,0 +1,6 @@
+node_modules/
+.env
+.env.*
+password.txt
+projectmodules/
+ptojectmodules/

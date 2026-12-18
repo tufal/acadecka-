@@ -3,7 +3,7 @@ const router = require("express").Router();
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
-const sendEmail = require("../utils/sendEmail");
+const sendEmail = require("../utills/sender");
 const User = require("../models/User");
 
 const OTP_EXPIRY_MS = 10 * 60 * 1000;

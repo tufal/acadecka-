@@ -3,7 +3,7 @@ const router = require("express").Router();
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
-const nodemailer = require("nodemailer");
+const sendEmail = require("../utils/sendEmail");
 const User = require("../models/User");
 
 const OTP_EXPIRY_MS = 10 * 60 * 1000;
@@ -51,38 +51,14 @@ function hashOtp(otp) {
 
 // Creates, stores, and emails the expiring code required for student sign-in.
 async function emailStudentOtp(user) {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
-  const port = Number(SMTP_PORT);
-  if (
-    !SMTP_HOST?.trim() ||
-    !Number.isInteger(port) ||
-    port < 1 ||
-    port > 65535 ||
-    !SMTP_USER?.trim() ||
-    !SMTP_PASS ||
-    !SMTP_FROM?.trim()
-  )
-    throw createAuthError(
-      503,
-      "Student email verification is not configured. Contact the administrator.",
-    );
-
   const otp = crypto.randomInt(100000, 1000000).toString();
   user.studentOtpHash = hashOtp(otp);
   user.studentOtpExpiresAt = new Date(Date.now() + OTP_EXPIRY_MS);
   user.studentOtpAttempts = 0;
   await user.save();
 
-  const transporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port,
-    secure: port === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
-
   try {
-    await transporter.sendMail({
-      from: SMTP_FROM,
+    await sendEmail({
       to: user.email,
       subject: "Your Acadexa student login code",
       text: `Your Acadexa student login verification code is ${otp}. It expires in 10 minutes.`,
@@ -95,45 +71,21 @@ async function emailStudentOtp(user) {
     console.error("Student OTP email delivery failed:", error);
     throw createAuthError(
       502,
-      "Unable to send the verification email. Please try again or contact the administrator.",
+      "Unable to send the verification email. Please try again.",
     );
   }
 }
 
 // Creates, stores, and emails the separate expiring code used for password recovery.
 async function emailStudentPasswordResetOtp(user) {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
-  const port = Number(SMTP_PORT);
-  if (
-    !SMTP_HOST?.trim() ||
-    !Number.isInteger(port) ||
-    port < 1 ||
-    port > 65535 ||
-    !SMTP_USER?.trim() ||
-    !SMTP_PASS ||
-    !SMTP_FROM?.trim()
-  )
-    throw createAuthError(
-      503,
-      "Student email verification is not configured. Contact the administrator.",
-    );
-
   const otp = crypto.randomInt(100000, 1000000).toString();
   user.passwordResetOtpHash = hashOtp(otp);
   user.passwordResetOtpExpiresAt = new Date(Date.now() + OTP_EXPIRY_MS);
   user.passwordResetOtpAttempts = 0;
   await user.save();
 
-  const transporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port,
-    secure: port === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
-
   try {
-    await transporter.sendMail({
-      from: SMTP_FROM,
+    await sendEmail({
       to: user.email,
       subject: "Your Acadexa password reset code",
       text: `Your Acadexa student password reset code is ${otp}. It expires in 10 minutes.`,
@@ -146,7 +98,7 @@ async function emailStudentPasswordResetOtp(user) {
     console.error("Student password reset email delivery failed:", error);
     throw createAuthError(
       502,
-      "Unable to send the verification email. Please try again or contact the administrator.",
+      "Unable to send the password reset email. Please try again.",
     );
   }
 }

@@ -51,6 +51,9 @@ function hashOtp(otp) {
 
 // Creates, stores, and emails the expiring code required for student sign-in.
 async function emailStudentOtp(user) {
+  if (user.role !== "STUDENT" || user.active !== true)
+    throw createAuthError(403, "Only active students can receive a login code");
+
   const otp = crypto.randomInt(100000, 1000000).toString();
   user.studentOtpHash = hashOtp(otp);
   user.studentOtpExpiresAt = new Date(Date.now() + OTP_EXPIRY_MS);
@@ -78,6 +81,9 @@ async function emailStudentOtp(user) {
 
 // Creates, stores, and emails the separate expiring code used for password recovery.
 async function emailStudentPasswordResetOtp(user) {
+  if (user.role !== "STUDENT" || user.active !== true)
+    throw createAuthError(403, "Only active students can request a password reset");
+
   const otp = crypto.randomInt(100000, 1000000).toString();
   user.passwordResetOtpHash = hashOtp(otp);
   user.passwordResetOtpExpiresAt = new Date(Date.now() + OTP_EXPIRY_MS);

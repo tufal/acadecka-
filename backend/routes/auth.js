@@ -49,8 +49,8 @@ function hashOtp(otp) {
     .digest("hex");
 }
 
-// Creates, stores, and emails the expiring code required for student sign-in.
-async function emailStudentOtp(user) {
+// Creates and stores the expiring code required for student sign-in.
+async function createStudentOtp(user) {
   if (user.role !== "STUDENT" || user.active !== true)
     throw createAuthError(403, "Only active students can receive a login code");
 
@@ -59,24 +59,40 @@ async function emailStudentOtp(user) {
   user.studentOtpExpiresAt = new Date(Date.now() + OTP_EXPIRY_MS);
   user.studentOtpAttempts = 0;
   await user.save();
+  return otp;
+}
 
-  try {
-    await sendEmail({
-      to: user.email,
-      subject: "Your Acadexa student login code",
-      text: `Your Acadexa student login verification code is ${otp}. It expires in 10 minutes.`,
-    });
-  } catch (error) {
-    user.studentOtpHash = undefined;
-    user.studentOtpExpiresAt = undefined;
-    user.studentOtpAttempts = undefined;
-    await user.save();
-    console.error("Student OTP email delivery failed:", error);
-    throw createAuthError(
-      502,
-      "Unable to send the verification email. Please try again.",
-    );
-  }
+// Delivers the code after the login response so email-provider latency does not block sign-in.
+function sendStudentOtpInBackground(user, otp) {
+  const otpHash = user.studentOtpHash;
+  setImmediate(async () => {
+    try {
+      await sendEmail({
+        to: user.email,
+        subject: "Your Acadexa student login code",
+        text: `Your Acadexa student login verification code is ${otp}. It expires in 10 minutes.`,
+      });
+    } catch (error) {
+      try {
+        await User.updateOne(
+          { _id: user._id, studentOtpHash: otpHash },
+          {
+            $unset: {
+              studentOtpHash: 1,
+              studentOtpExpiresAt: 1,
+              studentOtpAttempts: 1,
+            },
+          },
+        );
+      } catch (cleanupError) {
+        console.error(
+          "Failed to clear undelivered student login code:",
+          cleanupError,
+        );
+      }
+      console.error("Student OTP email delivery failed:", error);
+    }
+  });
 }
 
 // Creates, stores, and emails the separate expiring code used for password recovery.
@@ -215,11 +231,14 @@ router.post("/login", async (req, res) => {
   try {
     const user = await verifyCredentials(req.body.email, req.body.password);
     if (user.role === "STUDENT") {
-      await emailStudentOtp(user);
-      return res.json({
+      const otp = await createStudentOtp(user);
+      res.json({
         requiresOtp: true,
-        message: "A verification code was sent to your registered email.",
+        message:
+          "A verification code is being sent to your registered email. If it doesn't arrive shortly, use Resend code.",
       });
+      sendStudentOtpInBackground(user, otp);
+      return;
     }
     return createSession(user, res);
   } catch (error) {

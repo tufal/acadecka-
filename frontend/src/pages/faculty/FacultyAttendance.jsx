@@ -3,6 +3,128 @@ import React, { useEffect, useMemo, useState } from "react";
 import api from "../../api";
 import Layout from "../../components/Layout";
 
+const attendanceMobileStyles = `
+  @media (max-width: 700px) {
+    .attendance-selector,
+    .attendance-records-panel {
+      margin-inline: 0;
+    }
+
+    .attendance-controls {
+      display: grid !important;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .attendance-controls label,
+    .attendance-controls input,
+    .attendance-controls select,
+    .attendance-load-button,
+    .attendance-holiday-button {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .attendance-head,
+    .panel-heading {
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .attendance-summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .attendance-summary-item {
+      min-width: 0;
+    }
+
+    .attendance-bulk-actions {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .attendance-bulk-actions button {
+      width: 100%;
+      margin: 0;
+    }
+
+    .attendance-table-wrap {
+      display: none;
+    }
+
+    .attendance-mobile-roster {
+      display: grid;
+      gap: 10px;
+    }
+
+    .attendance-mobile-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+      padding: 12px;
+    }
+
+    .attendance-mobile-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .attendance-mobile-card-head strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .attendance-mobile-card-head small {
+      display: block;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    .attendance-mobile-card .attendance-toggle {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .attendance-mobile-card .attendance-toggle button {
+      width: 100%;
+    }
+
+    .attendance-save-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-inline: -12px;
+      margin-bottom: -12px;
+      padding: 10px 12px;
+      background: #fff;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .attendance-save-button {
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 701px) {
+    .attendance-mobile-roster {
+      display: none;
+    }
+  }
+`;
+
 // Builds a local calendar date for the date input without shifting it through UTC.
 // Returns today's local date for the attendance date picker.
 function localDate() {

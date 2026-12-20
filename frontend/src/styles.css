@@ -1,8 +1,0 @@
-/* Global stylesheet entry point: imports shared design systems used across every routed frontend page. */
-@import "./styles/base.css";
-@import "./styles/admin-management.css";
-@import "./styles/admin-dashboard.css";
-@import "./styles/faculty-dashboard.css";
-@import "./styles/attendance.css";
-@import "./styles/admin-responsive.css";
-@import "./styles/documents-profile.css";

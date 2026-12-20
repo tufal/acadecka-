@@ -34,7 +34,7 @@ function Login() {
       const r = await api.post("/auth/login", { email, password });
       if (r.data.requiresOtp) {
         setOtpRequired(true);
-        setMessage("A verification code was sent to your registered email.");
+        setMessage(r.data.message);
       } else {
         completeLogin(r.data);
       }
@@ -72,7 +72,7 @@ function Login() {
     try {
       const r = await api.post("/auth/login", { email, password });
       if (r.data.requiresOtp)
-        setMessage("A new verification code was sent to your registered email.");
+        setMessage(r.data.message);
     } catch (err) {
       setError(
         err.response?.data?.message || "Unable to resend the code. Please try again.",

@@ -32,10 +32,10 @@ function Layout({ children, title, notificationAction, notificationLabel }) {
         />
       )}
       <div className="app">
-      <aside className={menuOpen ? "mobile-open" : ""}>
+      <aside id="app-navigation" className={menuOpen ? "mobile-open" : ""}>
         <div className="logo">Acadexa</div>
         <div className="role">{u?.role}</div>
-        <nav>
+        <nav onClick={closeMenu}>
           {u?.role === "ADMIN" && (
             <>
               <Link to="/admin">Dashboard</Link>
@@ -79,6 +79,18 @@ function Layout({ children, title, notificationAction, notificationLabel }) {
             <span className="muted">{u?.name}</span>
           </div>
           <div className="header-actions">
+            <button
+              className={`mobile-menu-toggle${menuOpen ? " is-open" : ""}`}
+              type="button"
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen}
+              aria-controls="app-navigation"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
             {(u?.role === "STUDENT" || u?.role === "FACULTY") && (
               <Link
                 className="profile-shortcut"
@@ -110,6 +122,44 @@ function Layout({ children, title, notificationAction, notificationLabel }) {
         {children}
       </main>
       </div>
+      <style>{`
+        .mobile-menu-toggle { display: none; }
+        @media (max-width: 768px) {
+          .mobile-menu-toggle {
+            width: 42px; height: 42px; padding: 10px; display: inline-flex;
+            flex-direction: column; justify-content: center; gap: 5px;
+            border: 1px solid #dce3ed; border-radius: 12px; background: #fff;
+            color: #172033; cursor: pointer; box-shadow: 0 3px 12px rgba(20, 35, 60, .08);
+            transition: background .2s ease, border-color .2s ease;
+          }
+          .mobile-menu-toggle:hover { background: #f3f6fb; border-color: #b9c7dc; }
+          .mobile-menu-toggle:focus-visible { outline: 3px solid rgba(59, 130, 246, .35); outline-offset: 2px; }
+          .mobile-menu-toggle span {
+            display: block; width: 20px; height: 2px; border-radius: 2px;
+            background: currentColor; transition: transform .2s ease, opacity .2s ease;
+          }
+          .mobile-menu-toggle.is-open span:first-child { transform: translateY(7px) rotate(45deg); }
+          .mobile-menu-toggle.is-open span:nth-child(2) { opacity: 0; }
+          .mobile-menu-toggle.is-open span:last-child { transform: translateY(-7px) rotate(-45deg); }
+          .app aside {
+            position: fixed; z-index: 1001; inset: 0 auto 0 0;
+            width: min(84vw, 320px); overflow-y: auto;
+            transform: translateX(-105%); visibility: hidden;
+            transition: transform .25s ease, visibility .25s ease;
+            box-shadow: 18px 0 42px rgba(13, 26, 48, .18);
+          }
+          .app aside.mobile-open { transform: translateX(0); visibility: visible; }
+          .mobile-nav-backdrop {
+            position: fixed; z-index: 1000; inset: 0; width: 100%; height: 100%;
+            border: 0; background: rgba(15, 23, 42, .48); backdrop-filter: blur(2px);
+            cursor: pointer; animation: nav-backdrop-in .2s ease both;
+          }
+          @keyframes nav-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .mobile-menu-toggle span, .app aside, .mobile-nav-backdrop { transition: none; animation: none; }
+        }
+      `}</style>
     </>
   );
 }

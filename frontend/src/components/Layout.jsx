@@ -1,5 +1,5 @@
 // Shared signed-in application shell: role-based navigation, page heading, profile shortcut, and logout.
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getStoredUser } from "./Auth";
 
@@ -143,12 +143,27 @@ function Layout({ children, title, notificationAction, notificationLabel }) {
           .mobile-menu-toggle.is-open span:last-child { transform: translateY(-7px) rotate(-45deg); }
           .app aside {
             position: fixed; z-index: 1001; inset: 0 auto 0 0;
-            width: min(84vw, 320px); overflow-y: auto;
+            width: min(84vw, 320px); height: 100dvh; overflow-y: auto;
+            display: flex; flex-direction: column;
             transform: translateX(-105%); visibility: hidden;
             transition: transform .25s ease, visibility .25s ease;
             box-shadow: 18px 0 42px rgba(13, 26, 48, .18);
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
           }
           .app aside.mobile-open { transform: translateX(0); visibility: visible; }
+          .app aside nav { flex: 1 1 auto; }
+          .app aside .logout {
+            width: calc(100% - 32px);
+            min-height: 46px;
+            margin: auto 16px 16px;
+            display: flex; align-items: center; justify-content: center;
+            position: sticky; bottom: 12px;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, .24);
+            border-radius: 12px;
+            font-size: 15px; font-weight: 700;
+            cursor: pointer;
+          }
           .mobile-nav-backdrop {
             position: fixed; z-index: 1000; inset: 0; width: 100%; height: 100%;
             border: 0; background: rgba(15, 23, 42, .48); backdrop-filter: blur(2px);
